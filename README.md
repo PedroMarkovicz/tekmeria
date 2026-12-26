@@ -78,6 +78,15 @@ uvx tekmeria demo --open
 
 To use tekmeria in a chat, add it to an MCP host such as Claude Desktop or VS Code: see [Usage](#usage). The command installs the released package from [PyPI](https://pypi.org/project/tekmeria/). To run the development version instead, use `uvx --from git+https://github.com/PedroMarkovicz/tekmeria tekmeria`, or point `--from` at a local clone.
 
+**In Claude Code**, a plugin installs the server together with a skill that searches, cites and audits for you. Type these two commands there:
+
+```text
+/plugin marketplace add PedroMarkovicz/tekmeria
+/plugin install tekmeria@tekmeria
+```
+
+Then ask a question, for example: *Does semaglutide lower the risk of heart attacks in people without diabetes?* To call the skill by name, type `/tekmeria:biomedical-evidence` before the question.
+
 ---
 
 <a id="results"></a>
