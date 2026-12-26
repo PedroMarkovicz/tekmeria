@@ -230,7 +230,8 @@ export function DemoPage({ report }: { report: AuditReport }) {
           </div>
           <div className="commands">
             <h3>Claude Code</h3>
-            <Command>/plugin install tekmeria --marketplace PedroMarkovicz/tekmeria</Command>
+            <Command>/plugin marketplace add PedroMarkovicz/tekmeria</Command>
+            <Command>/plugin install tekmeria@tekmeria</Command>
             <h3>Claude Desktop, VS Code and others</h3>
             <p>
               <a href={`${REPO}#usage`}>Add it as an MCP server</a>

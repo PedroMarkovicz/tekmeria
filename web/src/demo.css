@@ -297,6 +297,9 @@
   background: var(--bar);
   color: var(--ink);
 }
+.command + .command {
+  margin-top: 0.5rem;
+}
 .command code {
   font-size: 0.9rem;
   overflow-wrap: anywhere;
