@@ -10,7 +10,7 @@ A Model Context Protocol (MCP) server for biomedical evidence. Every passage com
 
 <br/>
 
-<a href="https://pedromarkovicz.github.io/tekmeria/"><img src="https://img.shields.io/badge/%E2%96%B6%20%20OPEN%20THE%20AUDIT%20VIEW%20DEMO-pedromarkovicz.github.io%2Ftekmeria-2f5bd3?style=for-the-badge&labelColor=1a2040" alt="Open the audit view demo: pedromarkovicz.github.io/tekmeria" width="700" /></a>
+<a href="https://pedromarkovicz.github.io/tekmeria/"><img src="https://img.shields.io/badge/%E2%96%B6%20%20TRY%20THE%20DEMO-pedromarkovicz.github.io%2Ftekmeria-2f5bd3?style=for-the-badge&labelColor=1a2040" alt="Try the demo: pedromarkovicz.github.io/tekmeria" width="700" /></a>
 
 <br/><br/>
 
@@ -38,10 +38,10 @@ A Model Context Protocol (MCP) server for biomedical evidence. Every passage com
 
 <p align="center">
   <a href="https://pedromarkovicz.github.io/tekmeria/">
-    <img src="https://raw.githubusercontent.com/PedroMarkovicz/tekmeria/main/docs/assets/audit-view.png" alt="The audit view showing the offline demo's report" width="100%" />
+    <img src="https://raw.githubusercontent.com/PedroMarkovicz/tekmeria/main/docs/assets/demo.gif" alt="The demo page: five citations look equally plausible until they are checked, and then two are real" width="100%" />
   </a>
   <br/>
-  <em>The audit view on the offline demo: each sentence with its status, each citation with its verdict. The answer fails on a forged and a malformed citation.</em>
+  <em>A short answer with mistakes planted on purpose. Checked, two of its five citations are real, and one of those is to a retracted paper.</em>
 </p>
 
 ---
@@ -465,7 +465,7 @@ npx @modelcontextprotocol/inspector uvx tekmeria
 | `tekmeria` | Serves MCP over stdio. |
 | `tekmeria --http --port 8000` | Serves Streamable HTTP on `http://127.0.0.1:8000/mcp` (localhost only). |
 | `tekmeria --demo` | Serves the recorded demo data with the public demo key: no network needed. |
-| `tekmeria demo` | Runs the offline demo and prints the audit. Add `--json-out PATH` for the report, `--html-out PATH` for the audit view, `--open` to open it. |
+| `tekmeria demo` | Runs the offline demo and prints the audit. Add `--json-out PATH` for the report, `--html-out PATH` for the demo page, `--open` to open it. |
 
 ### Configuration
 

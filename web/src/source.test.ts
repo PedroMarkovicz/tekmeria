@@ -47,7 +47,7 @@ const framed = { parent: {} } as unknown as Window;
 
 describe("embeddedReport", () => {
   it("reads the report embedded in the page", () => {
-    expect(embeddedReport(docWith(JSON.stringify(demo)))).toEqual({ kind: "report", report: demo });
+    expect(embeddedReport(docWith(JSON.stringify(demo)))).toEqual({ kind: "report", report: demo, standalone: true });
   });
 
   it("is null for an empty slot or no slot", () => {
@@ -86,7 +86,7 @@ describe("startSource", () => {
     const update = vi.fn();
     const createApp = vi.fn();
     startSource(update, { doc: docWith(JSON.stringify(demo)), win: framed, createApp });
-    expect(update).toHaveBeenCalledWith({ kind: "report", report: demo });
+    expect(update).toHaveBeenCalledWith({ kind: "report", report: demo, standalone: true });
     expect(createApp).not.toHaveBeenCalled();
   });
 

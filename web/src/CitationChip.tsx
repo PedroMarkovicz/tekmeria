@@ -21,7 +21,7 @@ function unmarkedReason(citation: CitationResult): string {
 }
 
 /** The passage text, with the quote (or, for a mismatch, the closest match) marked. */
-function PassageText({ citation, passage }: { citation: CitationResult; passage: Passage }) {
+export function PassageText({ citation, passage }: { citation: CitationResult; passage: Passage }) {
   const mismatch = citation.verdict === "quote_mismatch";
   const target = mismatch ? citation.closest_match : citation.quote;
   const span = target ? findQuote(passage.text, target) : null;

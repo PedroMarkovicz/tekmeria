@@ -1,0 +1,344 @@
+/* The public demo page. Colours follow docs/assets/banner.html; tones come from styles.css. */
+.demo {
+  --ink: #1b2142;
+  --body: #3f4763;
+  --accent: #2f5bd3;
+  --on-accent: #ffffff;
+  --paper: #f5f6fa;
+  --sheet: #ffffff;
+  --rule: #d8dcea;
+  --bar: #eceff7;
+  --serif: "Newsreader", "Iowan Old Style", "Palatino Linotype", Palatino, Georgia, serif;
+  min-height: 100vh;
+  box-sizing: border-box;
+  padding: 0 clamp(1rem, 4vw, 3rem) 4rem;
+  background: var(--paper);
+  color: var(--body);
+  font-size: 1.0625rem;
+  line-height: 1.55;
+}
+.demo *,
+.demo *::before {
+  box-sizing: border-box;
+}
+.demo > * {
+  max-width: 70rem;
+  margin-inline: auto;
+}
+.demo a {
+  color: var(--accent);
+  text-underline-offset: 0.2em;
+}
+.demo p {
+  margin: 0;
+}
+.demo code,
+.demo input {
+  font-family: "IBM Plex Mono", ui-monospace, Consolas, Menlo, monospace;
+}
+.demo :is(a, button, input, summary):focus-visible {
+  outline: 3px solid var(--focus);
+  outline-offset: 2px;
+}
+
+.masthead {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 1rem;
+  padding-block: 1.5rem;
+}
+.demo .wordmark {
+  font-family: var(--serif);
+  font-size: 1.6rem;
+  color: var(--ink);
+}
+.masthead nav {
+  display: flex;
+  gap: 1.5rem;
+}
+
+.demo h1,
+.demo .sheet h2,
+.demo .split h2 {
+  font-family: var(--serif);
+  font-weight: 500;
+  color: var(--ink);
+  text-wrap: balance;
+  margin: 0;
+}
+.demo h1 {
+  font-size: clamp(2.25rem, 5.5vw, 3.75rem);
+  line-height: 1.05;
+  letter-spacing: -0.015em;
+}
+.intro {
+  padding-block: clamp(1.5rem, 4vw, 3rem) clamp(1.75rem, 4vw, 2.75rem);
+}
+.intro p {
+  max-width: 40rem;
+  margin-top: 1.1rem;
+  font-size: 1.15rem;
+}
+
+/* The answer on the left, the notes of whoever checks it in the margin on the right. */
+.sheet {
+  --columns: minmax(0, 1fr) 20rem;
+  background: var(--sheet);
+  border: 1px solid var(--rule);
+  border-radius: 14px;
+  overflow: hidden;
+}
+.sheet-head,
+.row {
+  display: grid;
+  grid-template-columns: var(--columns);
+  column-gap: 2.5rem;
+  padding: 1.35rem clamp(1rem, 3vw, 2.25rem);
+}
+.sheet-head {
+  align-items: center;
+  min-height: 10.5rem; /* room for the outcome, so checking does not move the page */
+  border-bottom: 1px solid var(--rule);
+}
+.sheet h2 {
+  font-size: 1.6rem;
+  line-height: 1.2;
+}
+.outcome:empty {
+  display: none;
+}
+.outcome strong {
+  color: var(--ink);
+}
+.outcome + button {
+  margin-top: 0.6rem;
+}
+.outcome:empty + button {
+  margin-top: 0;
+}
+
+.rows {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+.row + .row {
+  border-top: 1px solid var(--rule);
+}
+.demo .answer-sentence {
+  font-family: var(--serif);
+  font-size: 1.25rem;
+  line-height: 1.45;
+  color: var(--ink);
+}
+.handle-bar {
+  border: 0;
+  border-radius: 8px;
+  background: var(--bar);
+  color: var(--ink);
+  transition: background-color 250ms;
+}
+.demo p.handle-bar {
+  margin-top: 0.6rem;
+  padding: 0.5rem 0.75rem;
+  font-size: 0.9rem;
+}
+.handle-bar code {
+  display: block;
+  overflow-wrap: anywhere;
+}
+.tint-good {
+  background: var(--good-bg);
+}
+.tint-warn {
+  background: var(--warn-bg);
+}
+.tint-bad {
+  background: var(--bad-bg);
+}
+
+.notes {
+  font-size: 0.95rem;
+}
+/* Before the check the notes keep their place, so nothing jumps when they appear. */
+.notes[hidden] {
+  display: block;
+  visibility: hidden;
+}
+.demo .note-title {
+  font-weight: 600;
+}
+.closest-words {
+  display: block;
+  margin-top: 0.4rem;
+  font-family: var(--serif);
+  font-size: 1.1rem;
+  line-height: 1.35;
+  color: var(--ink);
+}
+.note details {
+  margin-top: 0.4rem;
+}
+.demo summary {
+  cursor: pointer;
+  color: var(--accent);
+}
+.note .passage {
+  margin-top: 0.5rem;
+  font-size: 0.875rem;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .is-checked .notes {
+    animation: note-in 300ms ease-out backwards;
+  }
+  .is-checked .row:nth-child(2) .notes {
+    animation-delay: 90ms;
+  }
+  .is-checked .row:nth-child(3) .notes {
+    animation-delay: 180ms;
+  }
+  .is-checked .row:nth-child(4) .notes {
+    animation-delay: 270ms;
+  }
+  .is-checked .row:nth-child(5) .notes {
+    animation-delay: 360ms;
+  }
+  .is-checked .row:nth-child(6) .notes {
+    animation-delay: 450ms;
+  }
+}
+@keyframes note-in {
+  from {
+    opacity: 0;
+    transform: translateX(-0.5rem);
+  }
+}
+
+.demo button.primary,
+.demo button.quiet {
+  font: inherit;
+  cursor: pointer;
+  border-radius: 8px;
+}
+.demo button.primary {
+  border: 0;
+  padding: 0.75rem 1.4rem;
+  font-weight: 600;
+  background: var(--accent);
+  color: var(--on-accent);
+}
+.demo button.primary:hover {
+  background: color-mix(in srgb, var(--accent), var(--ink) 25%);
+}
+.demo button.quiet {
+  padding: 0.3rem 0.75rem;
+  font-size: 0.9rem;
+  border: 1px solid var(--rule);
+  background: transparent;
+  color: var(--ink);
+}
+.demo button.quiet:hover {
+  border-color: var(--accent);
+}
+
+.split {
+  display: grid;
+  grid-template-columns: minmax(0, 5fr) minmax(0, 6fr);
+  gap: 1rem 4rem;
+  margin-top: clamp(3rem, 7vw, 5rem);
+}
+.split h2 {
+  font-size: 2rem;
+  line-height: 1.15;
+}
+.split h2 + p {
+  margin-top: 0.75rem;
+}
+.demo .split > h2 + p {
+  margin-top: 0.35rem;
+}
+.demo .aside {
+  margin-top: 0.75rem;
+  font-size: 0.95rem;
+}
+.try label,
+.commands h3 {
+  display: block;
+  margin: 0 0 0.4rem;
+  font-size: 0.95rem;
+  font-weight: 600;
+  color: var(--ink);
+}
+.try input {
+  width: 100%;
+  padding: 0.9rem 1rem;
+  font-size: clamp(0.85rem, 2.6vw, 1.1rem);
+}
+.demo .try-result {
+  margin-block: 0.6rem;
+  min-height: 3.1em;
+}
+.try-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+.commands > * + h3 {
+  margin-top: 1.25rem;
+}
+.command {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  padding: 0.5rem 0.5rem 0.5rem 0.9rem;
+  border-radius: 8px;
+  background: var(--bar);
+  color: var(--ink);
+}
+.command code {
+  font-size: 0.9rem;
+  overflow-wrap: anywhere;
+}
+
+.full-report {
+  margin-top: clamp(3rem, 7vw, 5rem);
+  padding-top: 1.25rem;
+  border-top: 1px solid var(--rule);
+}
+.full-report .audit {
+  margin: 1rem 0 0;
+  border-radius: 14px;
+  background: var(--bg);
+  color: var(--fg);
+  font-size: 0.9375rem;
+}
+
+@media (max-width: 52rem) {
+  .sheet-head,
+  .row,
+  .split {
+    grid-template-columns: minmax(0, 1fr);
+    row-gap: 0.9rem;
+  }
+  .sheet-head {
+    min-height: 0;
+  }
+  .notes[hidden] {
+    display: none;
+  }
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) .demo {
+    --ink: #eceffa;
+    --body: #b6bdd4;
+    --accent: #8fb0ff;
+    --on-accent: #10152b;
+    --paper: #12162a;
+    --sheet: #1a1f38;
+    --rule: #323a5c;
+    --bar: #262d4b;
+  }
+}

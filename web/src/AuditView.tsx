@@ -18,7 +18,7 @@ const VERDICT_ORDER: Verdict[] = [
   "malformed",
 ];
 
-function Summary({ report }: { report: AuditReport }) {
+function Summary({ report, heading: Heading }: { report: AuditReport; heading: "h1" | "h2" }) {
   const s = report.summary;
   const overall = OVERALL[report.verdict];
   const numbers: [string, string][] = [
@@ -31,9 +31,9 @@ function Summary({ report }: { report: AuditReport }) {
   ];
   return (
     <header className="summary">
-      <h1 className={`verdict tone-${overall.tone}`}>
+      <Heading className={`verdict tone-${overall.tone}`}>
         <span aria-hidden="true">{overall.icon}</span> Audit verdict: <strong>{overall.label}</strong>
-      </h1>
+      </Heading>
       <dl className="numbers">
         {numbers.map(([term, value]) => (
           <div key={term}>
@@ -69,12 +69,15 @@ function Claim({ claim }: { claim: ClaimResult }) {
   );
 }
 
-/** A whole report: summary on top, then the answer sentence by sentence. */
-export function AuditView({ report }: { report: AuditReport }) {
+/** A whole report: summary on top, then the answer sentence by sentence. `nested` is for a
+ * page that already has its own main landmark and top-level heading. */
+export function AuditView({ report, nested = false }: { report: AuditReport; nested?: boolean }) {
+  const Container = nested ? "div" : "main";
+  const Subheading = nested ? "h3" : "h2";
   return (
-    <main className="audit">
-      <Summary report={report} />
-      <h2>Answer, sentence by sentence</h2>
+    <Container className="audit">
+      <Summary report={report} heading={nested ? "h2" : "h1"} />
+      <Subheading className="claims-heading">Answer, sentence by sentence</Subheading>
       {report.claims.length ? (
         <ol className="claims">
           {report.claims.map((claim) => (
@@ -87,6 +90,6 @@ export function AuditView({ report }: { report: AuditReport }) {
       <footer className="meta">
         Contract {report.contract_version} {"·"} audited {report.audited_at}
       </footer>
-    </main>
+    </Container>
   );
 }

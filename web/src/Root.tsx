@@ -1,5 +1,6 @@
 import { Component, useEffect, useState, type ReactNode } from "react";
 import { AuditView } from "./AuditView";
+import { DemoPage } from "./DemoPage";
 import { startSource, type ViewState } from "./source";
 
 /** A report this view cannot draw (say, a verdict added by a newer server) shows a message
@@ -32,7 +33,11 @@ export function Root({ start = startSource }: { start?: typeof startSource }) {
     case "report":
       return (
         <ReportBoundary>
-          <AuditView report={state.report} />
+          {state.standalone ? (
+            <DemoPage report={state.report} />
+          ) : (
+            <AuditView report={state.report} />
+          )}
         </ReportBoundary>
       );
     case "error":

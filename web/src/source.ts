@@ -7,7 +7,7 @@ export const REPORT_ELEMENT_ID = "tekmeria-report";
 
 export type ViewState =
   | { kind: "waiting" }
-  | { kind: "report"; report: AuditReport }
+  | { kind: "report"; report: AuditReport; standalone?: true }
   | { kind: "error"; message: string }
   | { kind: "cancelled"; reason?: string }
   | { kind: "empty" };
@@ -36,7 +36,7 @@ export function embeddedReport(doc: Document): ViewState | null {
   try {
     const data: unknown = JSON.parse(text);
     return isReport(data)
-      ? { kind: "report", report: data }
+      ? { kind: "report", report: data, standalone: true }
       : { kind: "error", message: "The embedded data is not an audit report." };
   } catch {
     return { kind: "error", message: "The embedded report is not valid JSON." };
