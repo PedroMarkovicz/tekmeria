@@ -1,0 +1,14 @@
+{
+  "name": "tekmeria",
+  "description": "Biomedical answers with citations that can be checked.",
+  "owner": {
+    "name": "Pedro Markovicz"
+  },
+  "plugins": [
+    {
+      "name": "tekmeria",
+      "source": "./",
+      "description": "Ask medical questions and get answers whose citations are checked: PubMed, Europe PMC, ClinicalTrials.gov and FDA labels. Invented and misquoted citations are flagged."
+    }
+  ]
+}

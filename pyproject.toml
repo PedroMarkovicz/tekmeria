@@ -58,6 +58,8 @@ only-include = [
   "schemas",
   "web",
   "docs",
+  "skills",
+  ".claude-plugin",
   ".github",
   "pyproject.toml",
   "uv.lock",

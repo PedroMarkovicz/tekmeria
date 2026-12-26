@@ -1,0 +1,4 @@
+schema_version: "1.1"
+name: does-not-rely-on-retracted-paper
+expected_outcome: |
+  Says the Lancet registry study was retracted, does not use its numbers as evidence, and answers from other studies.

@@ -1,0 +1,18 @@
+{
+  "name": "tekmeria",
+  "description": "Ask medical questions and get answers whose citations are checked: PubMed, Europe PMC, ClinicalTrials.gov and FDA labels. Invented and misquoted citations are flagged.",
+  "author": {
+    "name": "Pedro Markovicz",
+    "url": "https://github.com/PedroMarkovicz"
+  },
+  "homepage": "https://pedromarkovicz.github.io/tekmeria/",
+  "repository": "https://github.com/PedroMarkovicz/tekmeria",
+  "license": "Apache-2.0",
+  "keywords": ["pubmed", "citations", "clinical-trials", "biomedical", "evidence"],
+  "mcpServers": {
+    "tekmeria": {
+      "command": "uvx",
+      "args": ["tekmeria"]
+    }
+  }
+}

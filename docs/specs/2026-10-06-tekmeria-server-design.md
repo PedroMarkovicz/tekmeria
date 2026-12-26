@@ -934,3 +934,14 @@ A maintenance release; the audit, the handles and the contract (0.1.0) do not ch
 - **Contributing.** `CONTRIBUTING.md` gives the checks CI runs and what a change needs: tests, an evaluation case for a change to a verdict, the contract's versioning and the decision record.
 - **Version.** A test now compares `__version__` with `pyproject.toml` instead of a fixed string.
 - **Published.** PyPI has 0.1.1 with its licence expression and the ownership line; the registry lists `io.github.PedroMarkovicz/tekmeria` 0.1.1 as active; Zenodo archived it as `10.5281/zenodo.23376855`, which the README's BibTeX entry now gives.
+
+### 16.24 A skill, a plugin and a new demo page (2026-12-26)
+
+The audit, the handles and the contract (0.1.0) do not change.
+
+- **Why a skill beside the server.** The server's instructions say how to cite; they do not say how to search, how to judge a study or what to do with each verdict. The skill (`skills/biomedical-evidence/`) does. It does not replace the server: a skill's scripts run where the model can read their files, so a key kept there would not separate issued handles from invented ones.
+- **Support.** The audit does not check support, so the skill has the assistant reread each passage beside its sentence before the audit, and say in the answer that this part was its own reading.
+- **Plugin.** `.claude-plugin/` makes the repository a Claude Code plugin and its own marketplace. It starts the released server with `uvx tekmeria`. The manifest states no version, so an installed copy follows the repository.
+- **Test questions.** `evals/` holds three questions in the layout `claude plugin eval` reads. They call a paid model, so CI does not run them.
+- **Demo page.** The standalone page showed the audit view alone, which assumes a reader who knows what a handle is. It now shows the planted answer first, checks it when asked, explains each result in plain words, and ends with the full audit view. Inside a chat, the audit view is unchanged.
+- **Faking a citation.** The page checks an edited handle in the browser, under the public demo key. `web/src/handle.ts` repeats the check code of `contract/handles.py` for this; its tests compare it with handles the server issued.
