@@ -91,6 +91,10 @@ class FetchResult(BaseModel):
     unavailable: list[str] = Field(
         default_factory=list[str], description="Requested records whose source did not answer"
     )
+    full_text_unavailable: list[str] = Field(
+        default_factory=list[str],
+        description="Articles whose full text did not arrive; any other passages are returned",
+    )
     next_cursor: str | None = None
     source_status: dict[str, SourceStatusValue]
 

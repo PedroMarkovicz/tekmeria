@@ -28,13 +28,14 @@ CODEC = HandleCodec(bytes(range(32)))
 QUERY = LiteratureQuery(query="vaccines")
 
 
-def _article(pmid: str) -> str:
+def _article(pmid: str, pmcid: str | None = None) -> str:
+    pmc = f'<ArticleId IdType="pmc">{pmcid}</ArticleId>' if pmcid else ""
     return (
         f'<PubmedArticle><MedlineCitation Status="MEDLINE"><PMID>{pmid}</PMID><Article>'
         f"<Journal><Title>J</Title></Journal><ArticleTitle>Title {pmid}</ArticleTitle>"
         f"<Abstract><AbstractText>Text {pmid}.</AbstractText></Abstract></Article>"
         f'</MedlineCitation><PubmedData><ArticleIdList><ArticleId IdType="doi">10.9/{pmid}'
-        f"</ArticleId></ArticleIdList></PubmedData></PubmedArticle>"
+        f"</ArticleId>{pmc}</ArticleIdList></PubmedData></PubmedArticle>"
     )
 
 
@@ -53,6 +54,8 @@ class World:
     efetch_fails: bool = False
     pubmed_hangs: bool = False
     full_text_fails: set[str] = field(default_factory=set[str])
+    full_text_hangs: set[str] = field(default_factory=set[str])
+    pmcids: dict[str, str] = field(default_factory=dict[str, str])  # PMID -> its PMC version
     crossref_hangs: set[str] = field(default_factory=set[str])
 
     async def handle(self, request: httpx.Request) -> httpx.Response:
@@ -72,13 +75,15 @@ class World:
                 return httpx.Response(200, text=json.dumps(body))
             if self.efetch_fails:
                 return httpx.Response(503)
-            articles = "".join(_article(p) for p in params["id"].split(","))
+            articles = "".join(_article(p, self.pmcids.get(p)) for p in params["id"].split(","))
             return httpx.Response(200, text=f"<PubmedArticleSet>{articles}</PubmedArticleSet>")
         if host == "www.ebi.ac.uk":
             if path.endswith("/fullTextXML"):
                 pmcid = path.split("/")[-2]
                 if pmcid in self.full_text_fails:
                     return httpx.Response(500)
+                if pmcid in self.full_text_hangs:
+                    await anyio.sleep(3600)
                 return httpx.Response(200, text="<article><body><p>Body.</p></body></article>")
             query, size = params["query"], int(params["pageSize"])
             if query.startswith("(PMCID:"):
@@ -217,6 +222,46 @@ async def test_one_full_text_failure_keeps_the_other_records(world: World, cache
     assert paths["pmcid:PMC2"] == ["title"]
     assert page.source_status["europepmc"] == "degraded"
     assert page.unavailable == []
+    assert page.full_text_unavailable == ["pmcid:PMC2"]
+
+
+async def test_a_hanging_full_text_keeps_the_metadata_and_the_bodies_that_arrived(
+    world: World, cache: Cache
+) -> None:
+    world.full_text_hangs = {"PMC2"}
+    service = await _service(world, cache, deadline_s=2.0)
+    page = await service.fetch_passages(
+        ["pmcid:PMC1", "pmcid:PMC2"], sections=None, max_passages=60, offset=0, full_text=True
+    )
+    paths = {item.record.record_id: [p.path for p in item.passages] for item in page.records}
+    assert paths == {"pmcid:PMC1": ["title", "body.p1"], "pmcid:PMC2": ["title"]}
+    assert page.source_status["europepmc"] == "degraded"
+    assert page.unavailable == []
+    assert page.full_text_unavailable == ["pmcid:PMC2"]
+
+
+async def test_a_pubmed_record_names_its_hanging_full_text(world: World, cache: Cache) -> None:
+    world.pmcids = {"1000": "PMC7"}
+    world.full_text_hangs = {"PMC7"}
+    service = await _service(world, cache, deadline_s=2.0)
+    page = await service.fetch_passages(
+        ["pmid:1000"], sections=None, max_passages=60, offset=0, full_text=True
+    )
+    assert [item.record.record_id for item in page.records] == ["pmid:1000"]
+    assert [p.path for p in page.records[0].passages] == ["title", "abstract.1"]
+    assert page.source_status["europepmc"] == "degraded"
+    assert page.full_text_unavailable == ["pmcid:PMC7"]
+
+
+async def test_a_hanging_full_text_leaves_only_body_citations_unavailable(
+    world: World, cache: Cache
+) -> None:
+    world.full_text_hangs = {"PMC2"}
+    service = await _service(world, cache, deadline_s=2.0)
+    title, body = Locator("pmcid", "PMC2", None, "title"), Locator("pmcid", "PMC2", None, "body.p1")
+    resolved = await service.resolve([title, body])
+    assert type(resolved[title]).__name__ == "Resolved"
+    assert type(resolved[body]).__name__ == "Unavailable"
 
 
 async def test_a_hanging_source_does_not_lose_the_other_sources_results(

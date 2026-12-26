@@ -80,7 +80,9 @@ async def test_load_matches_ids_and_fetches_full_text_only_when_open() -> None:
 
     async with Cache(":memory:") as cache:
         upstream = Upstream(europepmc_host(), cache=cache, transport=httpx.MockTransport(handler))
-        outcome = await EuropePmcAdapter(upstream).load(["PMC1", "PMC2", "PMC3"], full_text=True)
+        adapter = EuropePmcAdapter(upstream)
+        outcome = await adapter.load(["PMC1", "PMC2", "PMC3"])
+        await adapter.add_full_text(outcome)
         await upstream.aclose()
     assert outcome.missing == ["PMC3"]
     assert [p.path for p in outcome.bundles["PMC1"].passages] == ["title", "body.p1"]
@@ -100,7 +102,9 @@ async def test_full_text_that_is_not_a_jats_article_keeps_the_metadata() -> None
 
     async with Cache(":memory:") as cache:
         upstream = Upstream(europepmc_host(), cache=cache, transport=httpx.MockTransport(handler))
-        outcome = await EuropePmcAdapter(upstream).load(["PMC1"], full_text=True)
+        adapter = EuropePmcAdapter(upstream)
+        outcome = await adapter.load(["PMC1"])
+        await adapter.add_full_text(outcome)
         await upstream.aclose()
     assert outcome.full_text_failed == ["PMC1"]
     assert outcome.bundles["PMC1"].record.record_id == "pmcid:PMC1"

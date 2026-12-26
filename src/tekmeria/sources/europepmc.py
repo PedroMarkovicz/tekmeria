@@ -118,7 +118,8 @@ class SearchPage:
 
 @dataclass
 class LoadOutcome(FetchOutcome):
-    """Also lists the PMCIDs whose full text failed; their metadata passages are kept."""
+    """Also lists the open-access PMCIDs whose full text was wanted but has not arrived;
+    their metadata passages are kept."""
 
     full_text_failed: list[str] = field(default_factory=list[str])
 
@@ -154,12 +155,8 @@ class EuropePmcAdapter:
     async def search(self, query: LiteratureQuery, *, mark: str, size: int) -> SearchPage:
         return await self._search(build_query(query), mark=mark, size=size, ttl_s=SEARCH_TTL_S)
 
-    async def load(self, ids: Sequence[str], *, full_text: bool) -> LoadOutcome:
-        """Records for `pmcid:` and `ppr:` ids (the bare ids, e.g. 'PMC123', 'PPR456').
-
-        Full text is fetched only for open-access PMC articles, as `body.*` passages. A PMCID
-        whose full text fails keeps its metadata passages and is listed in `full_text_failed`.
-        """
+    async def load(self, ids: Sequence[str]) -> LoadOutcome:
+        """Records for `pmcid:` and `ppr:` ids (the bare ids, e.g. 'PMC123', 'PPR456')."""
         outcome = LoadOutcome()
         wanted = list(dict.fromkeys(ids))
         pmcids = [i for i in wanted if i.upper().startswith("PMC")]
@@ -178,21 +175,31 @@ class EuropePmcAdapter:
                     outcome.bundles[match] = parse_result(
                         result, self._clock(), record_id=f"{scheme}:{match}"
                     )
-        if full_text:
-            for pmcid in pmcids:
-                bundle = outcome.bundles.get(pmcid)
-                oa = bundle.record.quality.open_access_full_text if bundle else None
-                if bundle is None or oa is None or oa.value is None or not oa.value.available:
-                    continue
-                try:
-                    body = await self.upstream.get_text(
-                        f"{pmcid}/fullTextXML", {}, ttl_s=RECORD_TTL_S, validate=_check_full_text
-                    )
-                except _FULL_TEXT_FAILURES:
-                    outcome.full_text_failed.append(pmcid)
-                    continue
-                outcome.bundles[pmcid] = replace(
-                    bundle, passages=[*bundle.passages, *parse_full_text(body)]
-                )
         outcome.missing = [i for i in wanted if i not in outcome.bundles]
         return outcome
+
+    async def add_full_text(self, outcome: LoadOutcome) -> None:
+        """Add `body.*` passages to the open-access PMC articles of `outcome`, in place.
+
+        Each PMCID stays in `full_text_failed` until its body has arrived, so `outcome` is
+        right even when the caller's time runs out during a request.
+        """
+        outcome.full_text_failed = [
+            i
+            for i, bundle in outcome.bundles.items()
+            if i.upper().startswith("PMC")
+            and (oa := bundle.record.quality.open_access_full_text.value) is not None
+            and oa.available
+        ]
+        for pmcid in list(outcome.full_text_failed):
+            try:
+                body = await self.upstream.get_text(
+                    f"{pmcid}/fullTextXML", {}, ttl_s=RECORD_TTL_S, validate=_check_full_text
+                )
+            except _FULL_TEXT_FAILURES:
+                continue
+            bundle = outcome.bundles[pmcid]
+            outcome.bundles[pmcid] = replace(
+                bundle, passages=[*bundle.passages, *parse_full_text(body)]
+            )
+            outcome.full_text_failed.remove(pmcid)

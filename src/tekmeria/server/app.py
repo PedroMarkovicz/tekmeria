@@ -409,6 +409,7 @@ def create_server(config: RuntimeConfig) -> MCPServer[AppContext]:
                 records=page.records,
                 not_found=page.not_found,
                 unavailable=page.unavailable,
+                full_text_unavailable=page.full_text_unavailable,
                 next_cursor=next_cursor,
                 source_status=page.source_status,
             )

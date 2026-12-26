@@ -91,6 +91,8 @@ def render_fetch(result: FetchResult) -> str:
         lines.append("not found: " + ", ".join(result.not_found))
     if result.unavailable:
         lines.append("source unavailable for: " + ", ".join(result.unavailable))
+    if result.full_text_unavailable:
+        lines.append("full text unavailable for: " + ", ".join(result.full_text_unavailable))
     lines += _status(result.source_status)
     if result.next_cursor:
         lines.append(f"next_cursor: {result.next_cursor}")

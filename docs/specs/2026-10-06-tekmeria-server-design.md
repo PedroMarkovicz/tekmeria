@@ -566,7 +566,7 @@ Decisions made while implementing the project, stage by stage, and after the fir
 - **6.2 `fetch_passages`.**
   - **`full_text=true` on a `pmid:` record** adds its open-access PMC version as a second record (`pmcid:…`) right after it. It also copies Europe PMC's open-access status onto the `pmid:` record.
   - **The `unavailable` field** lists requested records whose source did not answer.
-  - **A full text that fails** (an error, or a body that is not a JATS article) leaves that record with its metadata passages and marks `europepmc` as `degraded`. The other records are unaffected. In an audit, a `body.*` citation of such a record is `unavailable`, not `withdrawn`.
+  - **A full text that fails** (an error, a body that is not a JATS article, or no answer in time) leaves that record with its metadata passages, marks `europepmc` as `degraded` and lists the article in `full_text_unavailable`. The other records are unaffected. In an audit, a `body.*` citation of such a record is `unavailable`, not `withdrawn`.
   - **`source_status`** covers `pubmed`, `europepmc`, `pubtator` and `crossref`. An enrichment failure (entities or retraction status) is reported as `degraded`, and the affected fields stay `not_checked`.
 - **8 PubTator3.** Entities are attached only to PubMed title and abstract passages. Gene IDs become `NCBIGene:…` and species IDs `NCBITaxon:…`. Annotations without an identifier are skipped.
 - **8 Crossref.** A record is retracted when any Crossref notice updates its DOI with type `retraction`; the newest notice gives `notice_doi`. The status is merged with PubMed's, and `sources` lists both. Audits merge Crossref's status too. DOIs are looked up side by side, and every answer that arrives within Crossref's share of the deadline is merged; Crossref is `degraded` if any is missing.
@@ -945,3 +945,9 @@ The audit, the handles and the contract (0.1.0) do not change.
 - **Test questions.** `evals/` holds three questions in the layout `claude plugin eval` reads. They call a paid model, so CI does not run them.
 - **Demo page.** The standalone page showed the audit view alone, which assumes a reader who knows what a handle is. It now shows the planted answer first, checks it when asked, explains each result in plain words, and ends with the full audit view. Inside a chat, the audit view is unchanged.
 - **Faking a citation.** The page checks an edited handle in the browser, under the public demo key. `web/src/handle.ts` repeats the check code of `contract/handles.py` for this; its tests compare it with handles the server issued.
+
+### 16.25 A late full text no longer costs the abstract (2026-12-26)
+
+The record and its full text shared one time limit, so a full text that took longer than the limit also discarded the title and abstract that had already arrived. `fetch_passages` then failed with `upstream_unavailable`, and an audit reported valid abstract citations of that article as `unavailable`.
+
+The record is now kept whatever happens to its full text, as are the full texts of other articles that arrived before the limit. `fetch_passages` names the articles without their full text in a new field, `full_text_unavailable`. The time limits, the audit's rules and the contract (0.1.0) do not change.

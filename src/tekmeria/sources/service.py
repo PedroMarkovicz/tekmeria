@@ -167,6 +167,7 @@ class FetchPage:
     records: list[RecordPassages]
     not_found: list[str]
     unavailable: list[str]
+    full_text_unavailable: list[str]
     next_offset: int | None
     source_status: dict[str, SourceStatusValue]
 
@@ -553,12 +554,12 @@ class EvidenceService:
         self, refs: Sequence[RecordRef], *, full_text: bool, share: float = SOURCE_SHARE
     ) -> _Loaded:
         """Records from every source involved, side by side, each within `share` of the
-        deadline."""
+        deadline. A full text that is late or fails does not cost the record itself."""
         loaded = _Loaded()
         budget = self.deadline_s * share
         loaders: dict[str, Callable[[list[str]], Awaitable[FetchOutcome]]] = {
             "pubmed": self.pubmed.fetch,
-            "europepmc": partial(self.europepmc.load, full_text=full_text),
+            "europepmc": self.europepmc.load,
             "clinicaltrials": self.trials.load,
             "openfda": self.labels.load,
         }
@@ -568,24 +569,28 @@ class EvidenceService:
             loaded.failed.update({r.key: reason for r in group})
 
         async def from_source(source: str, group: list[RecordRef]) -> None:
-            with anyio.move_on_after(budget) as scope:
+            outcome: FetchOutcome | None = None
+            with anyio.move_on_after(budget):
                 try:
                     outcome = await loaders[source]([r.id for r in group])
                 except UPSTREAM_FAILURES as exc:
                     fail(source, group, str(exc))
                     return
-                loaded.status[source] = "ok"
-                if isinstance(outcome, LoadOutcome) and outcome.full_text_failed:
-                    loaded.status[source] = "degraded"
-                    loaded.no_full_text.update(f"pmcid:{i}" for i in outcome.full_text_failed)
-                for ref in group:
-                    bundle = outcome.bundles.get(ref.id)
-                    if bundle is None:
-                        loaded.missing.append(ref.key)
-                    else:
-                        loaded.bundles[ref.key] = bundle
-            if scope.cancelled_caught:
+                if full_text and isinstance(outcome, LoadOutcome):
+                    await self.europepmc.add_full_text(outcome)
+            if outcome is None:
                 fail(source, group, f"no answer from {SOURCE_NAMES[source]} within {budget:g}s")
+                return
+            loaded.status[source] = "ok"
+            if isinstance(outcome, LoadOutcome) and outcome.full_text_failed:
+                loaded.status[source] = "degraded"
+                loaded.no_full_text.update(f"pmcid:{i}" for i in outcome.full_text_failed)
+            for ref in group:
+                bundle = outcome.bundles.get(ref.id)
+                if bundle is None:
+                    loaded.missing.append(ref.key)
+                else:
+                    loaded.bundles[ref.key] = bundle
 
         groups: dict[str, list[RecordRef]] = {}
         for ref in refs:
@@ -646,6 +651,7 @@ class EvidenceService:
             ]
             if extra:
                 more = await self._load(extra, full_text=True, share=STEP_SHARE)
+                loaded.no_full_text |= more.no_full_text | more.failed.keys()
                 for name, value in more.status.items():
                     # A missing companion only costs full text, not the requested record.
                     value = "degraded" if value == "unavailable" else value
@@ -694,6 +700,7 @@ class EvidenceService:
             records=records,
             not_found=not_found if offset == 0 else [],
             unavailable=sorted(loaded.failed) if offset == 0 else [],
+            full_text_unavailable=sorted(loaded.no_full_text) if offset == 0 else [],
             next_offset=end if end < len(flat) else None,
             source_status=loaded.status,
         )
