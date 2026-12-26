@@ -1,6 +1,6 @@
 [project]
 name = "tekmeria"
-version = "0.1.1"
+version = "0.1.2"
 description = "Biomedical evidence over MCP, cited by handle: every passage is citable and every citation is auditable."
 readme = "README.md"
 license = "Apache-2.0 AND CC-BY-4.0"

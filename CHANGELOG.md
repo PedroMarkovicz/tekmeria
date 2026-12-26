@@ -1,5 +1,14 @@
 # Changelog
 
+## 0.1.2
+
+A fix for slow full texts, a skill and a new demo page. The audit's rules, the handles and the contract (still 0.1.0) are unchanged.
+
+- **Late full texts.** When an article's full text fails to arrive in time, `fetch_passages` now returns the title and abstract it already has, instead of failing with `upstream_unavailable`. An audit no longer reports valid abstract citations of that article as `unavailable`.
+- **`full_text_unavailable`.** A new field in the result of `fetch_passages` names the articles whose full text did not arrive.
+- **Skill and plugin.** The repository is now a Claude Code plugin. It installs this server together with a skill, `biomedical-evidence`, that searches, cites and audits; the README's quickstart has the two commands.
+- **Demo page.** `tekmeria demo --open` and `--html-out` now show a page that explains each planted mistake and lets the reader try to fake a citation. The audit view inside a chat is unchanged.
+
 ## 0.1.1
 
 A maintenance release. The audit, the handles and the contract (still 0.1.0) are unchanged.
