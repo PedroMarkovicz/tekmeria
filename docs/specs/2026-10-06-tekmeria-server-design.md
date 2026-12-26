@@ -951,3 +951,7 @@ The audit, the handles and the contract (0.1.0) do not change.
 The record and its full text shared one time limit, so a full text that took longer than the limit also discarded the title and abstract that had already arrived. `fetch_passages` then failed with `upstream_unavailable`, and an audit reported valid abstract citations of that article as `unavailable`.
 
 The record is now kept whatever happens to its full text, as are the full texts of other articles that arrived before the limit. `fetch_passages` names the articles without their full text in a new field, `full_text_unavailable`. The time limits, the audit's rules and the contract (0.1.0) do not change.
+
+### 16.26 Release 0.1.2 (2026-12-26)
+
+The release carries 16.24 and 16.25; the audit's rules, the handles and the contract (0.1.0) do not change. PyPI has 0.1.2, the MCP Registry lists it as the latest version, and Zenodo archived it as `10.5281/zenodo.25668733`, which the README's BibTeX entry now gives.
